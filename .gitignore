@@ -36,3 +36,6 @@ service-account*.json
 # Backup files (may contain secrets)
 *.bak
 north_dakota_production.csv
+
+# Local copy of the North Dakota sample downloaded by Spark example.py
+nd_well_sample.parquet
