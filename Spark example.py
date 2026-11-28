@@ -26,19 +26,19 @@ def notebook_step_002() -> None:
 
 def time_jupyter_only() -> None:
     df = spark.read.csv(
-        "/content/north_dakota_production.csv", header=True, inferSchema=True
+        "data/north_dakota_production.csv", header=True, inferSchema=True
     )
     df.printSchema()
     df.show(5)
 
 
 def timeit_jupyter_only() -> None:
-    pandas_df = pd.read_csv("/content/north_dakota_production.csv")
+    pandas_df = pd.read_csv("data/north_dakota_production.csv")
     spark.createDataFrame(pandas_df)
 
 
 def time_jupyter_only_2() -> None:
-    pd.read_csv("/content/north_dakota_production.csv")
+    pd.read_csv("data/north_dakota_production.csv")
 
 
 def time_jupyter_only_3() -> None:
