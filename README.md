@@ -14,6 +14,8 @@ Cool idea. But if your code is all in Python, the fact that Spark is faster does
 
 Medium article: [Scaling Machine Learning Workflows by Moving from Python to Spark](https://medium.com/@kylejones_47003/scalingmlwithspark)
 
+Data: [North Dakota well-month sample](https://github.com/kylejones200/datasets/tree/main/oil-gas/nd-production-well-sample) in kylejones200/datasets, built from the NDIC monthly production reports.
+
 ## Project Structure
 
 ```

@@ -15,6 +15,23 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+import urllib.request
+from pathlib import Path
+
+# North Dakota well-month sample (kylejones200/datasets, oil-gas/nd-production-well-sample)
+DATA_URL = (
+    "https://raw.githubusercontent.com/kylejones200/datasets/main/"
+    "oil-gas/nd-production-well-sample/nd_well_sample.parquet"
+)
+LOCAL_COPY = Path("nd_well_sample.parquet")
+
+
+def local_copy() -> str:
+    """Download the sample once; Spark reads Parquet from a local path."""
+    if not LOCAL_COPY.exists():
+        urllib.request.urlretrieve(DATA_URL, LOCAL_COPY)
+    return str(LOCAL_COPY)
+
 
 def notebook_step_001() -> None:
     SparkSession.builder.appName("ML Pipeline Conversion").getOrCreate()
@@ -25,20 +42,18 @@ def notebook_step_002() -> None:
 
 
 def time_jupyter_only() -> None:
-    df = spark.read.csv(
-        "data/north_dakota_production.csv", header=True, inferSchema=True
-    )
+    df = spark.read.parquet(local_copy())
     df.printSchema()
     df.show(5)
 
 
 def timeit_jupyter_only() -> None:
-    pandas_df = pd.read_csv("data/north_dakota_production.csv")
+    pandas_df = pd.read_parquet(DATA_URL)
     spark.createDataFrame(pandas_df)
 
 
 def time_jupyter_only_2() -> None:
-    pd.read_csv("data/north_dakota_production.csv")
+    pd.read_parquet(DATA_URL)
 
 
 def time_jupyter_only_3() -> None:
@@ -62,7 +77,7 @@ def notebook_step_010() -> None:
 
 
 def time_jupyter_only_4() -> None:
-    df = pd.read_csv("north_dakota_production.csv").dropna()
+    df = pd.read_parquet(DATA_URL).dropna()
     df["HighProduction"] = (df["Oil"] > df["Oil"].median()).astype(int)
     features = ["Gas", "Wtr", "Days"]
     X = df[features]
@@ -77,7 +92,7 @@ def time_jupyter_only_4() -> None:
 
 def time_jupyter_only_5() -> None:
     spark = SparkSession.builder.getOrCreate()
-    df = spark.read.csv("north_dakota_production.csv", header=True, inferSchema=True)
+    df = spark.read.parquet(local_copy())
     median_oil = df.approxQuantile("Oil", [0.5], 0.01)[0]
     df = df.withColumn("HighProduction", when(df["Oil"] > median_oil, 1).otherwise(0))
     feature_cols = ["Gas", "Wtr", "Days"]
@@ -94,7 +109,7 @@ def time_jupyter_only_5() -> None:
 
 
 def time_jupyter_only_6() -> None:
-    df = pd.read_csv("north_dakota_production.csv")
+    df = pd.read_parquet(DATA_URL)
     df = df[["Oil", "Gas", "Wtr", "Days"]].dropna()
     df["HighProduction"] = (df["Oil"] > df["Oil"].median()).astype(int)
     X = df[["Gas", "Wtr", "Days"]]
@@ -109,7 +124,7 @@ def time_jupyter_only_6() -> None:
 
 def time_jupyter_only_7() -> None:
     spark = SparkSession.builder.getOrCreate()
-    df = spark.read.csv("north_dakota_production.csv", header=True, inferSchema=True)
+    df = spark.read.parquet(local_copy())
     df = df.select("Oil", "Gas", "Wtr", "Days").na.drop()
     median_oil = df.approxQuantile("Oil", [0.5], 0.01)[0]
     df = df.withColumn("HighProduction", when(df["Oil"] > median_oil, 1).otherwise(0))
